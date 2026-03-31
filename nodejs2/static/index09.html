@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8" />
+    <title>09 - Koszyk (post json)</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 32px;
+            padding: 40px;
+            background: #f0f0f0;
+        }
+        .koszyk {
+            background: white;
+            border-radius: 12px;
+            padding: 32px;
+            min-width: 340px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .wiersz {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        input[type="text"] {
+            flex: 1;
+            padding: 8px;
+            font-size: 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        input[type="number"] {
+            width: 100px;
+            padding: 8px;
+            font-size: 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        #btnDodaj {
+            margin-top: 8px;
+            padding: 10px 20px;
+            font-size: 15px;
+            background: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        #btnWyslij {
+            display: block;
+            width: 100%;
+            margin-top: 20px;
+            padding: 14px;
+            font-size: 15px;
+            font-weight: bold;
+            background: green;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            letter-spacing: 1px;
+        }
+        .raport {
+            background: #1a1a1a;
+            border-radius: 12px;
+            padding: 32px;
+            min-width: 340px;
+            color: #00ff88;
+            font-family: monospace;
+            font-size: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .raport hr {
+            border-color: #444;
+            margin: 16px 0;
+        }
+        .raport span { color: white; }
+    </style>
+</head>
+<body>
+
+    <div class="koszyk">
+        <h2>09 - Koszyk (post json)</h2>
+
+        <div id="produkty">
+            <div class="wiersz">
+                <input type="text" placeholder="nazwa" value="Monitor">
+                <input type="number" placeholder="cena" value="1200">
+            </div>
+            <div class="wiersz">
+                <input type="text" placeholder="nazwa" value="komputer">
+                <input type="number" placeholder="cena" value="100">
+            </div>
+        </div>
+
+        <button id="btnDodaj" onclick="dodajWiersz()">+ Dodaj produkt</button>
+        <button id="btnWyslij" onclick="wyslijKoszyk()">RAPORT KOSZYKA (POST)</button>
+    </div>
+
+    <div class="raport" id="raport">
+        <strong>RAPORT SERWERA:</strong><br><br>
+        <em style="color:#555">Oczekiwanie na dane...</em>
+    </div>
+
+    <script>
+        function dodajWiersz() {
+            const div = document.createElement("div");
+            div.className = "wiersz";
+            div.innerHTML = `<input type="text" placeholder="nazwa"> <input type="number" placeholder="cena" value="0">`;
+            document.getElementById("produkty").appendChild(div);
+        }
+
+        function wyslijKoszyk() {
+            const wiersze = document.querySelectorAll(".wiersz");
+            const dane = [];
+
+            wiersze.forEach((wiersz) => {
+                const inputs = wiersz.querySelectorAll("input");
+                const name = inputs[0].value.trim();
+                const price = Number(inputs[1].value);
+                if (name) dane.push({ name, price });
+            });
+
+            fetch("/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(dane)
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.error) {
+                    document.getElementById("raport").innerHTML =
+                        `<strong>RAPORT SERWERA:</strong><br><br><span style="color:red">${data.error}</span>`;
+                    return;
+                }
+                document.getElementById("raport").innerHTML = `
+                    <strong>RAPORT SERWERA:</strong><br><br>
+                    Razem: <span>${data.razem} PLN</span><br><br>
+                    Ilość: <span>${data.ilosc}</span><br><br>
+                    Średnia: <span>${data.srednia} PLN</span><br>
+                    <hr>
+                    NAJDROŻSZY: <span>${data.najdrozszy.name} (${data.najdrozszy.price} PLN)</span>
+                `;
+            });
+        }
+    </script>
+
+</body>
+</html>

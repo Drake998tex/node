@@ -1,0 +1,30 @@
+import { createServer } from "http";
+const PORT = 3000;
+import { readFile } from "fs";
+import path from "path";
+const __dirname = path.resolve(); // Pobranie ścieżki do bieżącego folderu
+const mypath = path.join(__dirname, "static", "index.html");
+
+
+
+
+
+const server = createServer((req, res) => {
+    readFile(mypath, (error, data) => {
+        if (error) {
+            // Jeśli plik nie istnieje 
+            res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+            res.end("<h1>Błąd 404 - nie znaleziono pliku!</h1>");
+        } else {
+            // Jeśli odczyt się udał
+            res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+            res.end(data); // "data" to zawartość pliku index.html
+        }
+    });
+    // console.log("request");
+    // res.end("response")
+})
+
+server.listen(3000, () => {
+    console.log(`serwer startuje na porcie ${PORT}`)
+});
